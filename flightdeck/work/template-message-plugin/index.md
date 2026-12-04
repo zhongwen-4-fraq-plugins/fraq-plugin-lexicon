@@ -17,6 +17,12 @@
 - `docs/lexicon-usage.md` 已新增按前缀分组、从短到长排列的完整词条速查表，API 表不展开具体端点。
 
 - `[词库.群主]` 与 `[词库.管理员]` 角色常量已实现：问题中作为发送者角色条件（不匹配则词条不命中），回答中输出 `true`/`false`；`groupRole` 仅区分 `owner`/`admin`，机器人主人不自动视为群管理；`pnpm test` 52 项通过。
+## v0.3.7 release
+
+- 发布提交 `8527bb8` 已创建注解标签 `v0.3.7` 并推送到远程仓库；GitHub Actions 发布运行 `47314437561` 三个 job 全部成功。
+- npm `latest` 已为 `0.3.7`（peer：`@fraqjs/fraq ^1.1.0`、`@fraqjs/plugin-random ^1.1.0`）；GitHub Release `v0.3.7` 已由工作流自动创建。
+- 本版包含：网络请求词条（`参数`/`请求头`/`result=text|json`/`超时时间`）、随机 `bool`/`float` 词条、`[词库.群主]` / `[词库.管理员]` 角色常量。
+- 目标应用 `D:/bot/fraq-plugins/my-fraq-app` 尚未升级，仍为 `0.3.5`；升级时需在 `fraq.yml` 增加 `fraqjs/random` 插件并把 Fraq 依赖同步到 `1.1.x`。
 ## Next
 
 - 发布 `0.3.6`，并将目标应用 Fraq 与 mock/插件依赖一起升级到 `1.1.x` 后安装验证；旧 Fraq `0.x` 不再作为安装目标。

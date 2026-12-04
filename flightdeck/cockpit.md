@@ -1,15 +1,15 @@
 # Cockpit — fraq-plugin-lexicon
 
-Focus: 开发版 `0.3.7` 已迁移到 Fraq `1.1.x`；模板现支持 Fraq random 的 `int`、`range`、`bool` 与 `float` 随机数词条，以及带 JSON 参数、请求头、响应类型和词条级超时的公网网络请求词条，待发布后升级目标应用验证。
+Focus: `0.3.7` 已发布（npm latest、GitHub Release `v0.3.7`），基于 Fraq `1.1.x`，含随机数词条、公网网络请求词条和 `[词库.群主]` / `[词库.管理员]` 角色常量；下一步把目标应用 `my-fraq-app` 从 `0.3.5` 升级到 `0.3.7`（需增加 `fraqjs/random` 插件）。
 
 ## In flight
 
-- `template-message-plugin` — 开发版 `0.3.7` 使用 Fraq `^1.1.0` 与 `@fraqjs/plugin-mock` `^1.1.0`，50 项测试通过；PR 审核使用专用 mock 测试和表格化评论，待发布并将目标应用升级到 Fraq 1.1
-- `template-message-plugin` — 已新增 `[词库.群主]` / `[词库.管理员]` 角色常量与 `[请求.<请求方式>.url.<URL>...]` 网络请求词条，52 项测试通过，待发布并在真实群聊验证公网请求、JSON 取值和角色匹配。
+- `template-message-plugin` — `0.3.7` 已发布，使用 Fraq `^1.1.0` 与 `@fraqjs/plugin-mock` `^1.1.0`，52 项测试通过；PR 审核使用专用 mock 测试和表格化评论
+- `template-message-plugin` — 待将目标应用从 `0.3.5` 升级到 `0.3.7`，并在真实群聊验证公网请求、JSON 取值和 `[词库.群主]` / `[词库.管理员]` 角色匹配。
 
 ## Next
 
-- 发布 `0.3.7`，将目标应用升级到 Fraq `1.1.x` 并安装验证；不再保留 Fraq `0.x` 兼容。
+- 将目标应用 `my-fraq-app` 从 `0.3.5` 升级到 `0.3.7`：`fraq.yml` 增加 `fraqjs/random` 插件，同步 `versions.yml` 与依赖，安装并验证。
 - 等待 `fraqjs/registry` 下一轮定时构建后，确认 `plugins.json` 已收录本插件且分类为 `utilities`。
 - 在真实群聊中验证 ID 3 的“获取陌生人信息@用户”。
 - 在真实群聊中验证 `[词库.拒绝执行]` 后的 API 和嵌套词条不执行。
