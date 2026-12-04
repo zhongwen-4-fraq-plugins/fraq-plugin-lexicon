@@ -17,18 +17,11 @@
 - `docs/lexicon-usage.md` 已新增按前缀分组、从短到长排列的完整词条速查表，API 表不展开具体端点。
 
 - `[词库.群主]` 与 `[词库.管理员]` 角色常量已实现：问题中作为发送者角色条件（不匹配则词条不命中），回答中输出 `true`/`false`；`groupRole` 仅区分 `owner`/`admin`，机器人主人不自动视为群管理；`pnpm test` 52 项通过。
-## Target app upgrade to 0.3.7
-
-- `D:/bot/fraq-plugins/my-fraq-app` 已从 `0.3.5` 升级到 `0.3.7`：`fraq.yml` 新增 `lexicon`（`owners: []`）与 `fraqjs/random`（`{}`）两个插件条目，`versions.yml` 新增 `lexicon: 0.3.7`、`fraqjs/random: 1.1.0`。
-- 根目录与 `app/` 的 `package.json`、`pnpm-lock.yaml`、`package-lock.json` 均已同步到 lexicon `0.3.7` + `@fraqjs/plugin-random 1.1.0` + `@fraqjs/fraq 1.1.1`。
-- `pnpm start:no-install` 启动成功：`random` 先 apply 并 provides `RandomService`，`fraq-plugin-lexicon` 随后 injects `[RandomService]` 正常应用；WebUI `/webui` 返回 200。
-- 启动日志里唯一错误是 WebSocket 连不上 `127.0.0.1:8787`，Milky 服务未运行，与本次升级无关。
-- 陷阱：Fraq CLI 把无 scope 的插件名规范化为 `fraq-plugin-<name>`，所以 `random` 必须写成 `fraqjs/random`，否则会去 npm 拉 `fraq-plugin-random@1.1.0` 并报 Not Found。
 ## Logic not and constants
 
 - 新增 `[逻辑.not.<值>]`（Python `not` 语义：空文本 / `false` 为假）、`[逻辑.真]`、`[逻辑.假]`，文本与条件块均可用；条件块头部正则已接受三者。
 - `not` 参数整体渲染：`findInnermostTerm` 在内层闭合且紧邻外层 `]` 时返回外层 `逻辑.not` 词条；问题侧以 `condition` 模式渲染参数。
-- `pnpm check` / `pnpm test` 53 项 / `pnpm build` 均通过；尚未发布，目标应用仍为 `0.3.7`。
+- `pnpm check` / `pnpm test` 53 项 / `pnpm build` 均通过；尚未发布，目标应用仍为 `0.3.5`。
 
 ## v0.3.7 release
 
