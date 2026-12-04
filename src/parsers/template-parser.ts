@@ -5,6 +5,8 @@ import { isEscaped } from './template-syntax';
 export type TemplateTerm =
   | { type: 'api'; action: string; parameters: Record<string, string> }
   | { type: 'logic'; operation: 'or' | 'and' | 'in' | 'notin' | '等于' | '不等于'; values: string[] }
+  | { type: 'logicNot'; value: string }
+  | { type: 'logicConstant'; value: boolean }
   | { type: 'sleep'; milliseconds: number }
   | { type: 'loopControl'; control: 'break' | 'continue' }
   | { type: 'requestInput'; prompt: string; timeoutSeconds?: number; timeoutMessage: string }
@@ -56,6 +58,20 @@ export function findInnermostTerm(input: string): TermLocation | undefined {
     if (start === undefined) {
       throw new LexiconError('词条存在未配对的右方括号。');
     }
+    // 逻辑.not 的参数需要整体渲染：内层闭合时，若紧邻外层是逻辑.not.[...]，整体返回外层。
+    const parentStart = openings[openings.length - 1];
+    if (
+      parentStart !== undefined &&
+      input.slice(parentStart + 1, parentStart + 1 + '逻辑.not.['.length) === '逻辑.not.[' &&
+      input[index + 1] === ']'
+    ) {
+      openings.pop();
+      return {
+        start: parentStart,
+        end: index + 1,
+        content: input.slice(parentStart + 1, index + 1),
+      };
+    }
     return {
       start,
       end: index,
@@ -69,7 +85,7 @@ export function findInnermostTerm(input: string): TermLocation | undefined {
   return undefined;
 }
 
-export function isInsideLogicOrTerm(input: string, position: number): boolean {
+export function isInsideTerm(input: string, position: number, prefixes: readonly string[]): boolean {
   const openings: number[] = [];
 
   for (let index = 0; index < input.length; index += 1) {
@@ -88,12 +104,17 @@ export function isInsideLogicOrTerm(input: string, position: number): boolean {
     if (start === undefined || start >= position || position >= index) {
       continue;
     }
-    if (input.slice(start + 1, index).startsWith('逻辑.or.')) {
+    const content = input.slice(start + 1, index);
+    if (prefixes.some((prefix) => content.startsWith(prefix))) {
       return true;
     }
   }
 
   return false;
+}
+
+export function isInsideLogicOrTerm(input: string, position: number): boolean {
+  return isInsideTerm(input, position, ['逻辑.or.']);
 }
 
 export function parseTemplateTerm(content: string): TemplateTerm {
@@ -147,6 +168,20 @@ export function parseTemplateTerm(content: string): TemplateTerm {
     if (operation === '休眠') {
       return parseSleepTerm(unescapedParts);
     }
+    if (operation === 'not') {
+      parts.shift();
+      const value = parts.join('.');
+      if (!value) {
+        throw new LexiconError('逻辑.not 词条格式应为 [逻辑.not.<值>]。');
+      }
+      return { type: 'logicNot', value };
+    }
+    if (operation === '真' || operation === '假') {
+      if (unescapedParts.length !== 0) {
+        throw new LexiconError(`逻辑.${operation} 词条格式应为 [逻辑.${operation}]。`);
+      }
+      return { type: 'logicConstant', value: operation === '真' };
+    }
     if (operation === '等于' || operation === '不等于') {
       if (unescapedParts.length !== 2) {
         throw new LexiconError(`逻辑.${operation}词条格式应为 [逻辑.${operation}.<参数1>.<参数2>]。`);
@@ -158,7 +193,7 @@ export function parseTemplateTerm(content: string): TemplateTerm {
       unescapedParts.length < 2
     ) {
       throw new LexiconError(
-        '逻辑词条格式应为 [逻辑.<or|and|in|notin>.<参数1>.<参数2>...]、[逻辑.<等于|不等于>.<参数1>.<参数2>] 或 [逻辑.请求用户输入.<提示消息>.<超时时间=秒>.<超时提示=文本>]。',
+        '逻辑词条格式应为 [逻辑.<or|and|in|notin>.<参数1>.<参数2>...]、[逻辑.<等于|不等于>.<参数1>.<参数2>]、[逻辑.not.<值>] 或 [逻辑.请求用户输入.<提示消息>.<超时时间=秒>.<超时提示=文本>]。',
       );
     }
     return { type: 'logic', operation, values: unescapedParts };

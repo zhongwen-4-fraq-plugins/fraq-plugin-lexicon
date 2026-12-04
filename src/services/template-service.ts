@@ -291,6 +291,15 @@ export class TemplateService {
         : this.logicService.resolveText(term.operation, term.values);
     }
 
+    if (term.type === 'logicNot') {
+      const value = await this.renderInternal(term.value, context, variables, 'text', undefined, 0);
+      return String(this.logicService.resolveNot(value));
+    }
+
+    if (term.type === 'logicConstant') {
+      return this.logicService.resolveConstant(term.value);
+    }
+
     if (term.type === 'messageValue') {
       return this.segmentValueService.resolve(term.segmentType, term.path, context);
     }

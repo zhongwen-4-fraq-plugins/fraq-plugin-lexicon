@@ -42,6 +42,18 @@ export class LogicService {
     }
     return booleans.every(Boolean);
   }
+
+  resolveNot(value: string): boolean {
+    return !isTruthy(value);
+  }
+
+  resolveConstant(value: boolean): string {
+    return String(value);
+  }
+}
+
+function isTruthy(value: string): boolean {
+  return value !== '' && value !== 'false';
 }
 
 export function isOptionalLogicValueError(error: unknown): boolean {

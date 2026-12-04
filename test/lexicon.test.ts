@@ -921,6 +921,51 @@ test('词库群主和管理员常量匹配发送者角色', async (context) => {
   );
 });
 
+test('逻辑 not 和真假常量支持文本与条件模式', async (context) => {
+  const harness = createHarness(context);
+  const lexicon = harness.service.createLexicon('逻辑常量', 'group', groupContext);
+  harness.repository.addEntry(
+    lexicon.id,
+    'exact',
+    '[逻辑.判断][逻辑.not.[词库.群主]]非群主[逻辑.判断.结束]',
+    '文本命中',
+    1,
+  );
+  harness.repository.addEntry(
+    lexicon.id,
+    'exact',
+    '[逻辑.判断][逻辑.or.[逻辑.真].[逻辑.假]]真或假[逻辑.判断.结束]',
+    '条件命中',
+    1,
+  );
+
+  assert.deepEqual(parseTemplateTerm('逻辑.not.[变量.读取.A]'), {
+    type: 'logicNot',
+    value: '[变量.读取.A]',
+  });
+  assert.deepEqual(parseTemplateTerm('逻辑.真'), { type: 'logicConstant', value: true });
+  assert.deepEqual(parseTemplateTerm('逻辑.假'), { type: 'logicConstant', value: false });
+  assert.throws(() => parseTemplateTerm('逻辑.not'), /格式应为/);
+  assert.throws(() => parseTemplateTerm('逻辑.真.额外'), /格式应为/);
+
+  const template = harness.template;
+  assert.equal(await template.render('[逻辑.真]|[逻辑.假]', groupContext), 'true|false');
+  assert.equal(await template.render('[逻辑.not.[逻辑.真]]', groupContext), 'false');
+  assert.equal(await template.render('[逻辑.not.[逻辑.假]]', groupContext), 'true');
+  assert.equal(await template.render('[逻辑.not.文本]', groupContext), 'false');
+  assert.equal(await template.render('[逻辑.not.[变量.创建.A]]', groupContext), 'true');
+  assert.equal(await template.render('[逻辑.not.false]', groupContext), 'true');
+
+  const memberContext = { ...groupContext, originalText: '非群主', groupRole: 'member' as const };
+  const ownerContext = { ...groupContext, originalText: '非群主', groupRole: 'owner' as const };
+  assert.equal(harness.service.matchMessage(memberContext)?.answer, '文本命中');
+  assert.equal(
+    harness.service.matchMessage({ ...groupContext, originalText: '非群主', groupRole: 'admin' })?.answer,
+    '文本命中',
+  );
+  assert.equal(harness.service.matchMessage(ownerContext), undefined);
+  assert.equal(harness.service.matchMessage({ ...groupContext, originalText: '真或假' })?.answer, '条件命中');
+});
 test('词库拒绝执行会停止当前回答并跳过后续词条', async (context) => {
   const harness = createHarness(context);
   const calls: string[] = [];

@@ -192,6 +192,14 @@ export class QuestionTemplateService {
         } catch {
           return undefined;
         }
+      } else if (term.type === 'logicNot') {
+        const value = this.renderTemplate(term.value, context, variables, state, 'condition', loopDepth);
+        if (value === undefined) {
+          return undefined;
+        }
+        replacement = String(this.logicService.resolveNot(value));
+      } else if (term.type === 'logicConstant') {
+        replacement = this.logicService.resolveConstant(term.value);
       } else if (term.type === 'requestInput') {
         return undefined;
       } else if (term.type === 'executionStop') {

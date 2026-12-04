@@ -1,5 +1,5 @@
 # Logic condition blocks
-SUMMARY: Logic mode is explicit; conditions support strict boolean `or/and`, membership `in/notin`, and exact two-value `等于/不等于`; counted loops support variable counts, nesting, nearest-loop break/continue, and a 10000-iteration limit; user-input terms keep per-request timeout behavior; `[逻辑.休眠.<秒数>]` waits in answer text; `[词库.拒绝执行]` stops the current answer without compatibility aliases.
+SUMMARY: Logic mode is explicit; conditions support strict boolean `or/and`, membership `in/notin`, exact two-value `等于/不等于`, Python-style `not`, and `真`/`假` constants; counted loops support variable counts, nesting, nearest-loop break/continue, and a 10000-iteration limit; user-input terms keep per-request timeout behavior; `[逻辑.休眠.<秒数>]` waits in answer text; `[词库.拒绝执行]` stops the current answer without compatibility aliases.
 READ WHEN: before modifying logic template parsing, conditional branches, boolean aliases, user-input waiting, or question-side condition evaluation
 
 ---
@@ -12,6 +12,12 @@ READ WHEN: before modifying logic template parsing, conditional branches, boolea
 - Inside conditions, `or` and `and` require boolean arguments, `in/notin` test whether the first argument belongs or does not belong to later candidates, and `等于/不等于` compare exactly two non-empty rendered values.
 - `等于/不等于` use exact text comparison without trimming or case normalization.
 - `[逻辑.in]`, `[逻辑.notin]`, `[逻辑.等于]`, and `[逻辑.不等于]` are rejected outside a condition block.
+
+- `[逻辑.not.<值>]` negates a single rendered value with Python semantics: empty text and `false` are falsy, everything else is truthy. It works in both text and condition mode and always yields `true`/`false`.
+- `[逻辑.真]` and `[逻辑.假]` are boolean constants that render to `true` and `false` in both modes.
+- `not` requires its argument to be rendered as a whole. `findInnermostTerm` returns the enclosing `逻辑.not.[...]` term when the inner term closes right before the outer `]`, so the argument is rendered by `executeTerm` via `renderInternal` instead of being replaced first.
+- `parseConditionBranch` accepts `not`, `真`, and `假` as condition heads alongside `or/and/in/notin/等于/不等于`.
+- Question-side `not` renders its argument in `condition` mode so role constants and other boolean terms yield `true`/`false` instead of the text-mode empty-string / non-matching behaviour.
 - Conditions and selected branches run in both questions and answers and support nested condition blocks and ordinary nested terms.
 - Unselected branches are removed before term execution; failed conditions use isolated variable scopes so they do not leak assignments.
 - `parseConditionalBlock` guarantees every non-else branch starts with one outer logic term, and `LogicService.resolveCondition` either returns a boolean or throws. After a successful condition render, callers should compare the result with `true` directly instead of repeating a `true/false` membership check.

@@ -1,6 +1,6 @@
 # Cockpit — fraq-plugin-lexicon
 
-Focus: `0.3.7` 已发布（npm latest、GitHub Release `v0.3.7`），基于 Fraq `1.1.x`，含随机数词条、公网网络请求词条和 `[词库.群主]` / `[词库.管理员]` 角色常量；目标应用 `my-fraq-app` 已升级到 `0.3.7`（含 `fraqjs/random`），待启动 Milky 后在真实群聊验证。
+Focus: `0.3.7` 已发布（npm latest、GitHub Release `v0.3.7`），基于 Fraq `1.1.x`，含随机数词条、公网网络请求词条、`[词库.群主]` / `[词库.管理员]` 角色常量，以及 `[逻辑.not]` / `[逻辑.真]` / `[逻辑.假]`；目标应用 `my-fraq-app` 已升级到 `0.3.7`（含 `fraqjs/random`），待启动 Milky 后在真实群聊验证。
 
 ## In flight
 
@@ -9,6 +9,7 @@ Focus: `0.3.7` 已发布（npm latest、GitHub Release `v0.3.7`），基于 Fraq
 
 ## Next
 
+- 发布 `0.3.8`（含 `[逻辑.not]` / `[逻辑.真]` / `[逻辑.假]`），升级目标应用后在真实群聊验证。
 - 启动 Milky 服务（`127.0.0.1:8787`）后，在真实群聊验证 `0.3.7` 的公网请求、JSON 取值和 `[词库.群主]` / `[词库.管理员]` 角色匹配。
 - 等待 `fraqjs/registry` 下一轮定时构建后，确认 `plugins.json` 已收录本插件且分类为 `utilities`。
 - 在真实群聊中验证 ID 3 的“获取陌生人信息@用户”。

@@ -24,6 +24,12 @@
 - `pnpm start:no-install` 启动成功：`random` 先 apply 并 provides `RandomService`，`fraq-plugin-lexicon` 随后 injects `[RandomService]` 正常应用；WebUI `/webui` 返回 200。
 - 启动日志里唯一错误是 WebSocket 连不上 `127.0.0.1:8787`，Milky 服务未运行，与本次升级无关。
 - 陷阱：Fraq CLI 把无 scope 的插件名规范化为 `fraq-plugin-<name>`，所以 `random` 必须写成 `fraqjs/random`，否则会去 npm 拉 `fraq-plugin-random@1.1.0` 并报 Not Found。
+## Logic not and constants
+
+- 新增 `[逻辑.not.<值>]`（Python `not` 语义：空文本 / `false` 为假）、`[逻辑.真]`、`[逻辑.假]`，文本与条件块均可用；条件块头部正则已接受三者。
+- `not` 参数整体渲染：`findInnermostTerm` 在内层闭合且紧邻外层 `]` 时返回外层 `逻辑.not` 词条；问题侧以 `condition` 模式渲染参数。
+- `pnpm check` / `pnpm test` 53 项 / `pnpm build` 均通过；尚未发布，目标应用仍为 `0.3.7`。
+
 ## v0.3.7 release
 
 - 发布提交 `8527bb8` 已创建注解标签 `v0.3.7` 并推送到远程仓库；GitHub Actions 发布运行 `47314437561` 三个 job 全部成功。
