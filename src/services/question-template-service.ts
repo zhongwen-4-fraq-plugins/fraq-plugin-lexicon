@@ -196,6 +196,16 @@ export class QuestionTemplateService {
         return undefined;
       } else if (term.type === 'executionStop') {
         return undefined;
+      } else if (term.type === 'senderRole') {
+        if (context.groupRole === term.role) {
+          replacement = logicMode === 'condition' ? 'true' : '';
+        } else if (logicMode === 'condition') {
+          replacement = 'false';
+        } else if (isInsideLogicOrTerm(output, location.start)) {
+          replacement = '';
+        } else {
+          return undefined;
+        }
       } else if (term.type === 'sleep') {
         return undefined;
       } else {
@@ -260,7 +270,7 @@ export class QuestionTemplateService {
 }
 
 function hasQuestionTemplate(question: string): boolean {
-  return /(^|[^\\])\[(?:event\.|消息\.读取\.|json\.取值\.|变量\.(?:创建|读取)\.|逻辑\.|请求\.|词库\.拒绝执行(?:\]|\.)|逻辑\.休眠\.)/.test(
+  return /(^|[^\\])\[(?:event\.|消息\.读取\.|json\.取值\.|变量\.(?:创建|读取)\.|逻辑\.|请求\.|词库\.(?:拒绝执行|群主|管理员)(?:\]|\.)|逻辑\.休眠\.)/.test(
     question,
   );
 }

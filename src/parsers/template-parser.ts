@@ -24,6 +24,7 @@ export type TemplateTerm =
     }
   | { type: 'lexicon'; name: string }
   | { type: 'executionStop' }
+  | { type: 'senderRole'; role: 'owner' | 'admin' }
   | { type: 'setVariable'; name: string; value: string }
   | { type: 'getVariable'; name: string }
   | { type: 'random'; kind: 'int' | 'range'; min: number; max: number }
@@ -108,6 +109,12 @@ export function parseTemplateTerm(content: string): TemplateTerm {
   if (namespace === '词库') {
     if (unescapedParts.length === 1 && unescapedParts[0] === '拒绝执行') {
       return { type: 'executionStop' };
+    }
+    if (unescapedParts.length === 1 && unescapedParts[0] === '群主') {
+      return { type: 'senderRole', role: 'owner' };
+    }
+    if (unescapedParts.length === 1 && unescapedParts[0] === '管理员') {
+      return { type: 'senderRole', role: 'admin' };
     }
     if (unescapedParts.length !== 1 || !unescapedParts[0]) {
       throw new LexiconError('词库词条格式应为 [词库.<词库名>]。');

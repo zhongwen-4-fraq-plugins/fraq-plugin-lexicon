@@ -303,6 +303,10 @@ export class TemplateService {
       return this.jsonValueService.resolve(term.variableName, term.path, variables);
     }
 
+    if (term.type === 'senderRole') {
+      return String(context.groupRole === term.role);
+    }
+
     if (term.type === 'random') {
       if (term.kind === 'float') {
         return String(this.randomService.float());

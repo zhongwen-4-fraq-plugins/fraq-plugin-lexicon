@@ -5,7 +5,7 @@ Focus: 开发版 `0.3.7` 已迁移到 Fraq `1.1.x`；模板现支持 Fraq random
 ## In flight
 
 - `template-message-plugin` — 开发版 `0.3.7` 使用 Fraq `^1.1.0` 与 `@fraqjs/plugin-mock` `^1.1.0`，50 项测试通过；PR 审核使用专用 mock 测试和表格化评论，待发布并将目标应用升级到 Fraq 1.1
-- `template-message-plugin` — 已新增 `[请求.<请求方式>.url.<URL>...]` 网络请求词条，支持 `result=text|json`，51 项测试通过，待发布并在真实群聊验证公网请求和 JSON 取值。
+- `template-message-plugin` — 已新增 `[词库.群主]` / `[词库.管理员]` 角色常量与 `[请求.<请求方式>.url.<URL>...]` 网络请求词条，52 项测试通过，待发布并在真实群聊验证公网请求、JSON 取值和角色匹配。
 
 ## Next
 

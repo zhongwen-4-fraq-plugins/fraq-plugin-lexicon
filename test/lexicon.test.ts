@@ -889,6 +889,38 @@ test('计次循环校验次数、作用域和问题模板', async (context) => {
   assert.ok(harness.service.matchMessage(loopContext));
 });
 
+test('词库群主和管理员常量匹配发送者角色', async (context) => {
+  const harness = createHarness(context);
+  const lexicon = harness.service.createLexicon('角色', 'group', groupContext);
+  harness.repository.addEntry(lexicon.id, 'exact', '[词库.群主]戳我', '群主专用', 1);
+  harness.repository.addEntry(lexicon.id, 'exact', '[词库.管理员]戳我', '管理员专用', 1);
+  harness.repository.addEntry(
+    lexicon.id,
+    'exact',
+    '[逻辑.判断][逻辑.or.[词库.群主].[词库.管理员]]管理戳我[逻辑.判断.结束]',
+    '条件命中',
+    1,
+  );
+
+  assert.equal(await harness.template.render('[词库.群主]', groupContext), 'false');
+  assert.equal(await harness.template.render('[词库.管理员]', groupContext), 'true');
+  assert.equal(await harness.template.render('[词库.群主]', { ...groupContext, groupRole: 'owner' }), 'true');
+  assert.equal(await harness.template.render('[词库.群主]', { ...groupContext, groupRole: undefined }), 'false');
+
+  const memberContext = { ...groupContext, originalText: '戳我', groupRole: 'member' as const };
+  assert.equal(harness.service.matchMessage(memberContext), undefined);
+  assert.equal(harness.service.matchMessage({ ...groupContext, originalText: '戳我' })?.answer, '管理员专用');
+  assert.equal(
+    harness.service.matchMessage({ ...groupContext, originalText: '戳我', groupRole: 'owner' })?.answer,
+    '群主专用',
+  );
+  assert.equal(harness.service.matchMessage({ ...groupContext, originalText: '管理戳我' })?.answer, '条件命中');
+  assert.equal(
+    harness.service.matchMessage({ ...groupContext, originalText: '管理戳我', groupRole: 'member' }),
+    undefined,
+  );
+});
+
 test('词库拒绝执行会停止当前回答并跳过后续词条', async (context) => {
   const harness = createHarness(context);
   const calls: string[] = [];
