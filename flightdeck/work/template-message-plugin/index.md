@@ -2,14 +2,14 @@
 
 ## State
 
-- 当前开发版本为 `0.3.7`，已破坏性切换到 Fraq `^1.1.0`，不再兼容 Fraq `0.x`。
+- 当前发行版本为 `0.3.8`，已发布（npm latest、GitHub Release `v0.3.8`）；基于 Fraq `^1.1.0`，不再兼容 Fraq `0.x`。
 - 已用 `@fraqjs/plugin-mock` `1.1.0` 增加真实 Context 安装、群管理命令和群消息回复集成测试；SQLite 仓库会随 Context 停止自动释放。
 - 用户希望把 `fraq-plugin-lexicon` 实现为支持精确/模糊匹配的词库插件。
 - 回答内容包含可执行词条；词条需要支持无固定深度的嵌套解析。
 - MVP 已实现：多词库、SQLite、精确/包含匹配、权限、API 词条和词库递归词条。
 - v0.3.3 已发布并安装到目标 Fraq；本轮文本模式 `逻辑.or` 优先回退变更已完成目标启动验证，待真实群聊验证。
 - 当前源码已将消息段读取语法改为 `[消息.读取.<类型>.<路径>]`，不兼容旧的 `[消息.取值...]`；尚未发布或安装到目标 Fraq。
-- 当前发行版本为 `v0.3.5`，已发布、推送并安装到目标 Fraq；包含市场分类修正、严格逻辑布尔、等于/不等于和 notin 条件词条。
+- `v0.3.5` 已发布、推送并安装到目标 Fraq；包含市场分类修正、严格逻辑布尔、等于/不等于和 notin 条件词条。
 - `package.json` 的 `fraq.category` 已从市场不接受的 `utility` 修正为 `utilities`；npm 与目标 Fraq 缓存均为新分类，等待 `fraqjs/registry` 下一轮定时构建收录。
 - 条件模式的 `[逻辑.or...]` 和 `[逻辑.and...]` 已随 `v0.3.5` 发布，只接受完全匹配的小写 `true` 和 `false`。
 - 条件词条 `[逻辑.等于.<值1>.<值2>]`、`[逻辑.不等于.<值1>.<值2>]` 和 `[逻辑.notin.<目标>.<候选...>]` 已随 `v0.3.5` 发布安装。
@@ -21,7 +21,7 @@
 
 - 新增 `[逻辑.not.<值>]`（Python `not` 语义：空文本 / `false` 为假）、`[逻辑.真]`、`[逻辑.假]`，文本与条件块均可用；条件块头部正则已接受三者。
 - `not` 参数整体渲染：`findInnermostTerm` 在内层闭合且紧邻外层 `]` 时返回外层 `逻辑.not` 词条；问题侧以 `condition` 模式渲染参数。
-- `pnpm check` / `pnpm test` 53 项 / `pnpm build` 均通过；尚未发布，目标应用仍为 `0.3.5`。
+- `pnpm check` / `pnpm test` 53 项 / `pnpm build` 均通过；已随 `v0.3.8` 发布，目标应用仍为 `0.3.5`。
 
 ## v0.3.7 release
 
@@ -29,9 +29,15 @@
 - npm `latest` 已为 `0.3.7`（peer：`@fraqjs/fraq ^1.1.0`、`@fraqjs/plugin-random ^1.1.0`）；GitHub Release `v0.3.7` 已由工作流自动创建。
 - 本版包含：网络请求词条（`参数`/`请求头`/`result=text|json`/`超时时间`）、随机 `bool`/`float` 词条、`[词库.群主]` / `[词库.管理员]` 角色常量。
 - 目标应用 `D:/bot/fraq-plugins/my-fraq-app` 尚未升级，仍为 `0.3.5`；升级时需在 `fraq.yml` 增加 `fraqjs/random` 插件并把 Fraq 依赖同步到 `1.1.x`。
+## v0.3.8 release
+
+- 发布提交 `3896ca5` 已创建注解标签 `v0.3.8` 并推送到远程仓库；GitHub Actions 发布运行 `47833523111` 三个 job 全部成功。
+- npm `latest` 已为 `0.3.8`（peer：`@fraqjs/fraq ^1.1.0`、`@fraqjs/plugin-random ^1.1.0`，`fraq.category` 为 `utilities`）；npm 在发布后约 6 分钟才可见，GitHub Release `v0.3.8` 已由工作流自动创建。
+- 本版包含：`[逻辑.not.<值>]`、`[逻辑.真]`、`[逻辑.假]`。
+- 目标应用 `D:/bot/fraq-plugins/my-fraq-app` 尚未升级，仍为 `0.3.5`；升级时需在 `fraq.yml` 增加 `fraqjs/random` 插件并把 Fraq 依赖同步到 `1.1.x`。
 ## Next
 
-- 发布 `0.3.6`，并将目标应用 Fraq 与 mock/插件依赖一起升级到 `1.1.x` 后安装验证；旧 Fraq `0.x` 不再作为安装目标。
+- 将目标应用 `my-fraq-app` 从 `0.3.5` 升级到 `0.3.8`：`fraq.yml` 增加 `fraqjs/random` 插件，同步 `versions.yml` 与依赖，安装并验证。
 - 等待 `fraqjs/registry` 下一轮定时构建后，确认 `plugins.json` 已收录本插件且分类为 `utilities`。
 - 发布并安装本轮变更后，在真实群聊中验证 ID 3 的 `[消息.读取.mention.user_id]` 和 `[api.get_user_profile]`。
 - 发布并安装本轮变更后，在真实群聊中验证 `[词库.拒绝执行]` 会阻止后续 API 和嵌套词条执行。

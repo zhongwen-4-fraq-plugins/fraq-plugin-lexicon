@@ -14,3 +14,4 @@ READ WHEN: before creating or modifying GitHub Release workflows or automatic re
 - Put uncategorized source commits under “其他”; when multiple source-changing `🔖`/`:bookmark:` commits exist, include only the newest one.
 - Strip the leading `v` from the tag for the Release title, but use the full tag as `tag_name`.
 - Create or update the Release idempotently so rerunning the workflow does not create duplicates.
+- After `npm publish` succeeds, the new version may stay invisible on the registry for several minutes (observed: about 6 minutes for `0.3.8`); poll `npm view <name>@<version> version` rather than treating a stale `latest` as a failed publish.
